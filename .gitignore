@@ -1,3 +1,4 @@
+.venv/
 venv/
 BitNet/
 gt/*.safetensors
