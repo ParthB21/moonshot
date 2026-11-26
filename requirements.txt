@@ -1,0 +1,9 @@
+# moonshot - Phase 1 (NumPy reference implementation)
+# Install with:  pip install -r requirements.txt
+
+numpy
+torch>=2.5                  # used only to read weights and run the Hugging Face reference model
+transformers>=4.52,<5       # 4.52+ has BitNet support; 5.x failed to load this model for us
+accelerate
+safetensors
+huggingface_hub
