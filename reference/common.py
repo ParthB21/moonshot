@@ -2,6 +2,8 @@ import glob
 import numpy as np
 from huggingface_hub import snapshot_download
 from safetensors import safe_open
+import torch
+torch._dynamo.config.disable = True #skip torch.compile
 
 MODEL_ID = "microsoft/bitnet-b1.58-2B-4T"
 MODEL_DIR = snapshot_download(MODEL_ID)

@@ -11,7 +11,7 @@ def embed(ids, E):
 
 if __name__ == "__main__":
     tok = AutoTokenizer.from_pretrained(MODEL_DIR)
-    ids = tok("Hello World", return_tensors="np")
+    ids = tok("Hello World", return_tensors="np")["input_ids"][0]
     print("token ids:", ids)
 
     x_mine = embed(ids, E)
