@@ -48,3 +48,23 @@ def unpack_weights(packed):
 		W_t[start:end] = bits
 
 	return W_t - 1
+
+def quantize_activations(x):
+
+	biggest = max(np.abs(x).max(), 1e-5)
+
+	x_scale = 127.0 / biggest
+
+	x_q = np.clip(np.round(x * x_scale), -128, 127).astype(np.int32)
+
+	return x_q, x_scale
+
+def bitlinear(x, W_t, weight_scale):
+
+    x_q, x_scale = quantize_activations(x)
+
+    y = ternary_matvec_fast(W_t, x_q)
+
+    y = y / (x_scale * weight_scale)
+
+    return y.astype(np.float32)
