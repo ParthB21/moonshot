@@ -32,3 +32,19 @@ def ternary_matvec_loops(W_t, x_q):
 
 def ternary_matvec_fast(W_t, x_q):
 	return W_t.astype(np.int64) @ x_q.astype(np.int64)
+
+def unpack_weights(packed):
+
+	packed_rows, cols = packed.shape
+
+	W_t = np.zeros((packed_rows * 4, cols), dtype = np.int8)
+
+	for i in range (4):
+		bits = (packed >> (2 * i)) & 0b11
+
+		start = i * packed_rows
+		end = start + packed_rows
+
+		W_t[start:end] = bits
+
+	return W_t - 1
