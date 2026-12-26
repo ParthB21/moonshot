@@ -65,6 +65,6 @@ def bitlinear(x, W_t, weight_scale):
 
     y = ternary_matvec_fast(W_t, x_q)
 
-    y = y / (x_scale * weight_scale)
+    y = y * weight_scale / x_scale
 
     return y.astype(np.float32)
