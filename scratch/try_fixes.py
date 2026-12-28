@@ -1,3 +1,4 @@
+import sys; from pathlib import Path; sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "components"))  # finds components/
 import numpy as np
 from safetensors.numpy import load_file
 from weights import load_weights
