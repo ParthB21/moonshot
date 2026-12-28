@@ -1,10 +1,10 @@
 import glob
 import os
 from safetensors import safe_open
+from common import MODEL_DIR  # downloads the model if it's missing
 
-PATTERN = os.path.expanduser(
-    r"~\.cache\huggingface\hub\models--microsoft--bitnet-b1.58-2B-4T\snapshots\*\*.safetensors"
-)
+# load_tensor in common.py casts to float32; here we keep the packed weights as uint8 for unpack_weights
+PATTERN = os.path.join(MODEL_DIR, "*.safetensors")
 
 def load_weights():
     paths = glob.glob(PATTERN)
