@@ -1,3 +1,4 @@
+import sys; from pathlib import Path; sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "components"))  # finds components/
 import numpy as np
 
 from bitlinear import quantize_weights, ternary_matvec_loops, ternary_matvec_fast
