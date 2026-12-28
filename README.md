@@ -51,7 +51,5 @@ Compare your output with the real model's using max absolute error and cosine si
 ## Known issues (for the team to decide)
 
 1. **Two compare functions:** `components/compare.py` (cosine + relative error, returns True/False) and `compare` in `components/common.py` (max error + cosine, prints). Pick one.
-2. **Two ways to load weights:** `components/weights.py` looks in a Windows-style cache path, while `components/common.py` (`load_tensor`) works on any system and downloads the model if missing.
-3. `tests/test_bitlinear.py` and `scratch/try_fixes.py` hard-code `C:\bitnet\gt\p0_step0.safetensors`.
-4. `tests/test_compare.py` ends with an intentional error (it feeds a wrong-shaped vector on purpose).
-5. `gt/meta.json` says the reference tensors were made with `transformers` 5.20.2, but `requirements.txt` pins `<5`.
+2. `tests/test_compare.py` ends with an intentional error (it feeds a wrong-shaped vector on purpose).
+3. `gt/meta.json` says the reference tensors were made with `transformers` 5.20.2, but `requirements.txt` pins `<5`.

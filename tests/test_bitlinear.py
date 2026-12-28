@@ -7,7 +7,7 @@ from compare import compare
 
 W = load_weights()
 
-gt = load_file(r"C:\bitnet\gt\p0_step0.safetensors")
+gt = load_file(Path(__file__).resolve().parent.parent / "gt" / "p0_step0.safetensors")
 
 L0 = "model.layers.0."
 
