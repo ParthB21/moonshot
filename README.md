@@ -29,7 +29,7 @@ We are rebuilding inference for Microsoft's **BitNet b1.58 2B** model so it runs
 | FFN + BitNet extras (sub-norms, ReLU²) | Jeffrey | none yet | Not started. |
 | Attention + KV cache | Ethan | none yet | Not started. |
 | GQA | Parth | none yet | Not started. |
-| Output head + sampling | Ethan | none yet | Not started. |
+| Output head + sampling | Ethan | `components/output_head.py` | Matches ground truth on all 5 prompts (scores pass `compare`, picks the same first word, e.g. " Paris"). |
 
 ## How to run
 
