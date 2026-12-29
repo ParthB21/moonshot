@@ -45,8 +45,13 @@ for p, prompt in enumerate(PROMPTS):
             nxt = o.logits[:, -1].argmax(-1, keepdim=True)
             step = t - (n - 1)                  # step 0 = first generated token
             if step >= 0:
+                # From the last prompt word onward: same as before.
                 out.append(nxt.item())
                 save_file(dict(acts), f"gt/p{p}_step{step}.safetensors")
+            else:
+                # NEW: the earlier prompt words. t is the word's position in the prompt,
+                # counting from 0 ("The" = 0, "capital" = 1, ...). Attention needs these.
+                save_file(dict(acts), f"gt/p{p}_prompt{t}.safetensors")
     results.append({"prompt": prompt, "prompt_ids": ids[0].tolist(),
                     "generated_ids": out, "text": tok.decode(out)})
     print(p, repr(tok.decode(out)))
