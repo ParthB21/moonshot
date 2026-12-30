@@ -18,7 +18,7 @@ def attention(q, K, V, pos):
     V = V.reshape(T, N_KV, HEAD_DIM)
 
     q = rope(q, pos)
-    K = rope(K, np.arrange(T)[:, None])
+    K = rope(K, np.arange(T)[:, None])
     result = np.zeros((N_HEADS, HEAD_DIM))
     weights = np.zeros((N_HEADS, T))
 
