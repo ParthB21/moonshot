@@ -1,15 +1,3 @@
-"""BitNet feed-forward block (FFN), NumPy reference.
-
-    out = down_proj( ffn_sub_norm( relu2(gate_proj(x)) * up_proj(x) ) )
-
-Where BitNet differs from Llama (modeling_bitnet.py, BitNetMLP.forward):
-  - activation is relu2 = relu(x)**2, not SiLU            (config.json: hidden_act "relu2")
-  - an extra RMSNorm (ffn_sub_norm, width 6912) sits before down_proj
-  - gate/up/down are BitLinear: ternary weights, int8-quantized input (components/bitlinear.py)
-
-x is ONE token's vector: the output of post_attention_layernorm, shape (2560,).
-W_* are unpacked ternary weights (use bitlinear.unpack_weights), s_* the weight_scale values.
-"""
 import numpy as np
 from bitlinear import bitlinear
 from rmsnorm import rmsnorm
