@@ -51,7 +51,9 @@ def unpack_weights(packed):
 
 def quantize_activations(x):
 
-	biggest = max(np.abs(x).max(), 1e-5)
+	# biggest = max(np.abs(x).max(), 1e-5)
+	# this is Parth's step 4.
+	biggest = np.maximum(np.abs(x).max(axis=-1, keepdims=True), 1e-5)
 
 	x_scale = 127.0 / biggest
 
