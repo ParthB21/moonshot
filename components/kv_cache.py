@@ -1,6 +1,8 @@
 import numpy as np
 from rope import rope
 from attention import softmax, N_HEADS, N_KV, HEAD_DIM
+from bitlinear import bitlinear
+from rmsnorm import rmsnorm
 
 
 class KVCache:
@@ -35,3 +37,15 @@ def attention_cached(q, k, v, cache):
         w = softmax(K[:, kv] @ q[h] / np.sqrt(HEAD_DIM))
         result[h] = w @ V[:, kv]
     return result.reshape(-1)
+
+
+def attention_block_cached(x, layer, cache):
+    """Same as attention_block in attention.py, but x is only the NEW token (2560 numbers)."""
+    q = bitlinear(x, layer["q_proj"], layer["q_proj_scale"])
+    k = bitlinear(x, layer["k_proj"], layer["k_proj_scale"])
+    v = bitlinear(x, layer["v_proj"], layer["v_proj_scale"])
+
+    result = attention_cached(q, k, v, cache)
+
+    normed = rmsnorm(result, layer["attn_sub_norm"])
+    return bitlinear(normed, layer["o_proj"], layer["o_proj_scale"])
