@@ -1,13 +1,27 @@
 """The full BitNet b1.58 2B4T model, one token at a time."""
+import glob
+from safetensors import safe_open
 from attention import load_layer
 from bitlinear import unpack_weights
 from ffn import ffn
 from kv_cache import KVCache, attention_block_cached
 from output_head import output_head, pick_next_word
 from rmsnorm import rmsnorm
-from weights import load_weights
+from weights import PATTERN
 
 N_LAYERS = 30
+
+
+def read_tensors(prefix):
+    """load_weights() for only the names starting with prefix. Loading everything at once needs too much RAM."""
+    found = {}
+    for path in glob.glob(PATTERN):
+        with safe_open(path, framework="pt") as f:
+            for name in f.keys():
+                if name.startswith(prefix):
+                    t = f.get_tensor(name)
+                    found[name] = t.float().numpy() if t.is_floating_point() else t.numpy()
+    return found
 
 
 def load_decoder_layer(W, L):
@@ -40,16 +54,10 @@ def decoder_layer(x, layer, cache):
 
 class Model:
     def __init__(self):
-        W = load_weights()
         # not using embedding.py: importing it loads a second 1.3 GB copy of this table
-        self.E = W["model.embed_tokens.weight"]
-        self.final_norm = W["model.norm.weight"]
-        self.layers = []
-        for L in range(N_LAYERS):
-            self.layers.append(load_decoder_layer(W, L))
-            # free the packed copy, about 0.5 GB over all layers
-            for name in [n for n in W if n.startswith(f"model.layers.{L}.")]:
-                del W[name]
+        self.E = read_tensors("model.embed_tokens.")["model.embed_tokens.weight"]
+        self.final_norm = read_tensors("model.norm.")["model.norm.weight"]
+        self.layers = [load_decoder_layer(read_tensors(f"model.layers.{L}."), L) for L in range(N_LAYERS)]
 
     def new_caches(self, max_tokens):
         return [KVCache(max_tokens) for _ in range(N_LAYERS)]
