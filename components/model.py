@@ -1,23 +1,21 @@
-"""The full BitNet b1.58 2B4T model, built by chaining the other components.
-
-It works on ONE token at a time. Older tokens are remembered by the KV caches (one per layer).
-"""
+"""The full BitNet b1.58 2B4T model, one token at a time."""
 from attention import load_layer
 from bitlinear import unpack_weights
 from ffn import ffn
 from kv_cache import KVCache, attention_block_cached
+from output_head import output_head, pick_next_word
 from rmsnorm import rmsnorm
+from weights import load_weights
 
 N_LAYERS = 30
 
 
 def load_decoder_layer(W, L):
-    """Collect everything layer L needs. The ternary weights are unpacked here, ONCE, not per token."""
     P = f"model.layers.{L}."
 
-    layer = load_layer(W, L)                 # attention part: q/k/v/o_proj, their scales, attn_sub_norm
+    layer = load_layer(W, L)
 
-    for proj in ("gate_proj", "up_proj", "down_proj"):     # FFN part
+    for proj in ("gate_proj", "up_proj", "down_proj"):
         layer[proj] = unpack_weights(W[P + "mlp." + proj + ".weight"])
         layer[proj + "_scale"] = float(W[P + "mlp." + proj + ".weight_scale"].reshape(-1)[0])
     layer["ffn_sub_norm"] = W[P + "mlp.ffn_sub_norm.weight"]
@@ -28,17 +26,53 @@ def load_decoder_layer(W, L):
 
 
 def decoder_layer(x, layer, cache):
-    """One layer, one new token: x is (2560,) in and (2560,) out. Also adds this token to the cache."""
-    # 1. Attention: gather information from this token and all earlier ones.
-    #    attention_block_cached does q/k/v_proj -> attention_cached -> attn_sub_norm -> o_proj.
     h = rmsnorm(x, layer["input_layernorm"])
-    x = x + attention_block_cached(h, layer, cache)        # residual: add to x, don't replace it
+    x = x + attention_block_cached(h, layer, cache)
 
-    # 2. FFN: process this token on its own.
     h = rmsnorm(x, layer["post_attention_layernorm"])
     x = x + ffn(h,
                 layer["gate_proj"], layer["gate_proj_scale"],
                 layer["up_proj"], layer["up_proj_scale"],
                 layer["down_proj"], layer["down_proj_scale"],
-                layer["ffn_sub_norm"])                     # residual again
+                layer["ffn_sub_norm"])
     return x
+
+
+class Model:
+    def __init__(self):
+        W = load_weights()
+        # not using embedding.py: importing it loads a second 1.3 GB copy of this table
+        self.E = W["model.embed_tokens.weight"]
+        self.final_norm = W["model.norm.weight"]
+        self.layers = []
+        for L in range(N_LAYERS):
+            self.layers.append(load_decoder_layer(W, L))
+            # free the packed copy, about 0.5 GB over all layers
+            for name in [n for n in W if n.startswith(f"model.layers.{L}.")]:
+                del W[name]
+
+    def new_caches(self, max_tokens):
+        return [KVCache(max_tokens) for _ in range(N_LAYERS)]
+
+    def forward(self, token, caches, trace=None):
+        """Returns the final norm output. Pass a list as `trace` to collect x after each layer."""
+        x = self.E[token]
+        for layer, cache in zip(self.layers, caches):
+            x = decoder_layer(x, layer, cache)
+            if trace is not None:
+                trace.append(x)
+        return rmsnorm(x, self.final_norm)
+
+    def logits(self, h):
+        return output_head(h, self.E)
+
+    def generate(self, prompt_ids, n_new):
+        """Greedy: yields n_new token ids, one at a time."""
+        caches = self.new_caches(len(prompt_ids) + n_new)
+        for token in prompt_ids:
+            h = self.forward(token, caches)
+        for i in range(n_new):
+            token = pick_next_word(self.logits(h))
+            yield token
+            if i < n_new - 1:
+                h = self.forward(token, caches)
