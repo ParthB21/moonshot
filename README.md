@@ -24,9 +24,9 @@ We are rebuilding inference for Microsoft's **BitNet b1.58 2B** model so it runs
 | Embedding | Parth | `components/embedding.py` | Matches the Hugging Face model (max error 0, run on CPU). |
 | Weight quantizer, unpack, ternary matmul, BitLinear | Ethan | `components/bitlinear.py`, `components/weights.py` | Commit `7c3c9a1` says layer 0 matches ground truth, 7/7. Needs the `gt` files to re-run. |
 | Activation quantizer (absmax int8) | Parth | `quantize_activations` in `components/bitlinear.py` | Matches Hugging Face's `ActQuant` on made-up inputs (error about 1e-7), one scale per token. Not yet checked on dumped tensors. |
-| RMSNorm | Jeffrey | `components/rmsnorm.py` | Formula matches BitNet's own RMSNorm class on CPU (widths 2560 and 6912). Not yet checked with the real learned weights. |
-| RoPE | Jeffrey | `components/rope.py` | Matches BitNet's own rotary code at positions 0 to 4095. Not yet checked on dumped tensors. |
-| FFN + BitNet extras (sub-norms, ReLU²) | Jeffrey | none yet | Not started. |
+| RMSNorm | Jeffrey | `components/rmsnorm.py` | Matches Hugging Face with the real weights of all 121 norms (`tests/test_rmsnorm.py`). |
+| RoPE | Jeffrey | `components/rope.py` | Matches BitNet's own rotary code at positions 0 to 4095 (`tests/test_rope.py`). |
+| FFN + BitNet extras (sub-norms, ReLU²) | Jeffrey | `components/ffn.py` | Matches the real model in all 30 layers, worst relative error 0.032 (`tests/test_ffn.py`). Uses a 0.05 limit instead of the usual 0.03, for the team to confirm. |
 | Attention + KV cache | Ethan | none yet | Not started. |
 | GQA | Parth | `components/gqa.py`, `tests/test_gqa.py` | 20 query heads share 5 KV heads, 4 per group (heads 0–3 use KV head 0, and so on). Attention matches Hugging Face's `eager_attention_forward` on made-up inputs (max error about 1e-7). KV cache is 4x smaller than with 20 KV heads (76.8 KB per token in bf16). Not yet checked on dumped tensors. |
 | Output head + sampling | Ethan | `components/output_head.py` | Matches ground truth on all 5 prompts (scores pass `compare`, picks the same first word, e.g. " Paris"). |
