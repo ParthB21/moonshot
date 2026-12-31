@@ -27,7 +27,8 @@ We are rebuilding inference for Microsoft's **BitNet b1.58 2B** model so it runs
 | RMSNorm | Jeffrey | `components/rmsnorm.py` | Matches Hugging Face with the real weights of all 121 norms (`tests/test_rmsnorm.py`). |
 | RoPE | Jeffrey | `components/rope.py` | Matches BitNet's own rotary code at positions 0 to 4095 (`tests/test_rope.py`). |
 | FFN + BitNet extras (sub-norms, ReLU²) | Jeffrey | `components/ffn.py` | Matches the real model in all 30 layers, worst relative error 0.032 (`tests/test_ffn.py`). Uses a 0.05 limit instead of the usual 0.03, for the team to confirm. |
-| Attention + KV cache | Ethan | none yet | Not started. |
+| Attention | Ethan | none yet | Not started. |
+| KV cache | Parth | `components/kv_cache.py`, `tests/test_kv_cache.py` | One `KVCache` per layer saves each token's K (already rotated by RoPE) and V, so only the new token's K and V are computed. Matches attention without a cache at every position over 12 made-up tokens (max error about 4e-8), with 12 K/V calculations instead of 78. Not yet checked on dumped tensors. |
 | GQA | Parth | `components/gqa.py`, `tests/test_gqa.py` | 20 query heads share 5 KV heads, 4 per group (heads 0–3 use KV head 0, and so on). Attention matches Hugging Face's `eager_attention_forward` on made-up inputs (max error about 1e-7). KV cache is 4x smaller than with 20 KV heads (76.8 KB per token in bf16). Not yet checked on dumped tensors. |
 | Output head + sampling | Ethan | `components/output_head.py` | Matches ground truth on all 5 prompts (scores pass `compare`, picks the same first word, e.g. " Paris"). |
 
