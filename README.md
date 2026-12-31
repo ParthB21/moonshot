@@ -28,7 +28,7 @@ We are rebuilding inference for Microsoft's **BitNet b1.58 2B** model so it runs
 | RoPE | Jeffrey | `components/rope.py` | Matches BitNet's own rotary code at positions 0 to 4095. Not yet checked on dumped tensors. |
 | FFN + BitNet extras (sub-norms, ReLU²) | Jeffrey | none yet | Not started. |
 | Attention + KV cache | Ethan | none yet | Not started. |
-| GQA | Parth | none yet | Not started. |
+| GQA | Parth | `components/gqa.py`, `tests/test_gqa.py` | 20 query heads share 5 KV heads, 4 per group (heads 0–3 use KV head 0, and so on). Attention matches Hugging Face's `eager_attention_forward` on made-up inputs (max error about 1e-7). KV cache is 4x smaller than with 20 KV heads (76.8 KB per token in bf16). Not yet checked on dumped tensors. |
 | Output head + sampling | Ethan | `components/output_head.py` | Matches ground truth on all 5 prompts (scores pass `compare`, picks the same first word, e.g. " Paris"). |
 
 ## How to run
