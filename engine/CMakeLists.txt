@@ -7,3 +7,5 @@ set(CMAKE_CUDA_ARCHITECTURES 89)   # RTX 4060 (compute 8.9)
 
 add_executable(moonshot src/main.cu)
 target_compile_options(moonshot PRIVATE $<$<COMPILE_LANGUAGE:CUDA>:-lineinfo>)   # source lines in Nsight
+
+add_executable(test_kernels src/test_kernels.cu)   # checks each kernel against NumPy
