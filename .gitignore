@@ -8,3 +8,4 @@ gt/*.safetensors
 *.obj
 *.pdb
 __pycache__/
+build/
